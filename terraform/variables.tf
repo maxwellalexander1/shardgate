@@ -10,8 +10,8 @@ variable "instance_type" {
   default     = "t3.micro"
 }
 
-variable "allowed_ssh_cidr" {
-  description = "CIDR allowed to SSH. Default open for demo; tighten to your IP."
+variable "my_ip_cidr" {
+  description = "Your public IP in CIDR form (e.g., 1.2.3.4/32 from curl -s ifconfig.me). Used for SSH, Prometheus and Grafana. Only 8080 stays public."
   type        = string
   default     = "0.0.0.0/0"
 }

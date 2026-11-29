@@ -4,6 +4,7 @@ services:
     ports:
       - "8080:8080"
     environment:
+      # Demo secrets only. Never commit real tokens.
       SHARDGATE_CAPACITY: "10"
       SHARDGATE_REFILL_RATE: "1.0"
       SHARDGATE_SHARDS: "16"
@@ -25,9 +26,11 @@ services:
     ports:
       - "3000:3000"
     environment:
+      # Demo only. Set GRAFANA_ADMIN_PASSWORD in your shell; never commit real secrets.
+      GF_SECURITY_ADMIN_USER: "admin"
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:-shardgate-demo-change-me}"
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
-      GF_AUTH_DISABLE_LOGIN_FORM: "true"
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro

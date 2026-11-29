@@ -30,11 +30,11 @@ resource "aws_security_group" "shardgate" {
   description = "ShardGate demo: SSH + HTTP limiter"
 
   ingress {
-    description = "SSH"
+    description = "SSH (restricted to my_ip_cidr)"
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
-    cidr_blocks = [var.allowed_ssh_cidr]
+    cidr_blocks = [var.my_ip_cidr]
   }
 
   ingress {
@@ -46,19 +46,19 @@ resource "aws_security_group" "shardgate" {
   }
 
   ingress {
-    description = "Prometheus (optional)"
+    description = "Prometheus (restricted to my_ip_cidr, no auth)"
     from_port   = 9090
     to_port     = 9090
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.my_ip_cidr]
   }
 
   ingress {
-    description = "Grafana (optional)"
+    description = "Grafana (restricted to my_ip_cidr)"
     from_port   = 3000
     to_port     = 3000
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.my_ip_cidr]
   }
 
   egress {

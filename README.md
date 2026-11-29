@@ -27,7 +27,7 @@ cargo run --bin shardgate-server
 curl localhost:8080/healthz  # ok
 ```
 
-With auth (buckets are per identity):
+With auth (buckets are per identity, demo secrets only — never commit real ones):
 
 ```bash
 SHARDGATE_TOKENS="alice:secret1,bob:secret2" cargo run --bin shardgate-server
@@ -51,10 +51,10 @@ docker compose up --build
 
 | pattern | req/s | p50 http | p99 http | decision p99 | result |
 |---------|-------|----------|----------|--------------|--------|
-| 1 identity | 188k | 281us | 0.99ms | ~10us | 40 allowed, rest 429 |
-| 8 identities | 191k | 277us | 0.96ms | ~10us | 8 buckets, mostly 429 |
+| 1 identity | 188k | 281us | 0.99ms | sub-10us | 40 allowed, rest 429 |
+| 8 identities | 191k | 277us | 0.96ms | sub-10us | 8 buckets, mostly 429 |
 
-HTTP cost dominates, so 1 vs 8 keys look the same here. The limiter itself is ~10us (see `shardgate_decision_seconds`). Pre-auth builds did ~640k req/s — auth + per-request logging costs throughput, which is expected.
+HOT and SPREAD are nearly identical (188k vs 191k) — HTTP handling dominates and the limiter is not the bottleneck. The limiter itself is sub-10us (lowest histogram bucket is 10us, see `shardgate_decision_seconds`), about 100x faster than the ~1ms request path. Pre-auth builds did ~640k req/s — auth + per-request logging costs throughput, which is expected.
 
 ![Grafana during load](docs/screenshot-grafana.png)
 
@@ -62,8 +62,12 @@ Library benchmark: sharded is ~4.6x faster than a single lock at 8 threads when 
 
 ## Deploy
 
+Demo only. Tokens and Grafana password in this repo are placeholders.
+
 ```bash
-cd terraform && terraform apply  # t3.micro + SG, prints public URL
-terraform destroy  # destroy right after demo to avoid idle cost
+cd terraform && terraform apply -var="my_ip_cidr=$(curl -s ifconfig.me)/32"  # t3.micro, only :8080 public
+# curl the printed URL, screenshot it, then immediately:
+terraform destroy
+```
 git tag v0.1.0 && git push origin v0.1.0  # publishes ghcr.io/maxwellalexander1/shardgate
 ```
