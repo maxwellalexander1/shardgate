@@ -13,7 +13,9 @@ use axum::{
     routing::get,
     Router,
 };
-use prometheus::{Encoder, HistogramOpts, HistogramVec, IntCounterVec, IntGauge, Opts, Registry, TextEncoder};
+use prometheus::{
+    Encoder, HistogramOpts, HistogramVec, IntCounterVec, IntGauge, Opts, Registry, TextEncoder,
+};
 use serde::Serialize;
 use shardgate::{Config, Decision, RateLimiter};
 use std::{net::SocketAddr, sync::Arc, time::Duration};
@@ -369,7 +371,11 @@ async fn main() {
         rate = config.refill_rate,
         shards = config.num_shards,
         port,
-        auth = if tokens.pairs.is_empty() { "off(dev)" } else { "on" },
+        auth = if tokens.pairs.is_empty() {
+            "off(dev)"
+        } else {
+            "on"
+        },
         tls = std::env::var("SHARDGATE_TLS_CERT").is_ok(),
         "shardgate startup"
     );
@@ -407,7 +413,10 @@ async fn main() {
                 .unwrap();
         }
         _ => {
-            tracing::info!("TLS off (set SHARDGATE_TLS_CERT/KEY for TLS), listening on {}", addr);
+            tracing::info!(
+                "TLS off (set SHARDGATE_TLS_CERT/KEY for TLS), listening on {}",
+                addr
+            );
             let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
             axum::serve(listener, app)
                 .with_graceful_shutdown(shutdown_signal())
