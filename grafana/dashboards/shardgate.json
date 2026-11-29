@@ -1,0 +1,90 @@
+{
+  "title": "ShardGate",
+  "uid": "shardgate",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Requests / sec (allowed vs denied)",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"},
+      "targets": [
+        {
+          "expr": "sum(rate(shardgate_allowed_total[1m]))",
+          "legendFormat": "allowed rps"
+        },
+        {
+          "expr": "sum(rate(shardgate_denied_total[1m]))",
+          "legendFormat": "denied rps"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Deny ratio",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"},
+      "targets": [
+        {
+          "expr": "sum(rate(shardgate_denied_total[1m])) / clamp_min(sum(rate(shardgate_allowed_total[1m])) + sum(rate(shardgate_denied_total[1m])), 0.001)",
+          "legendFormat": "deny ratio"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {"unit": "percentunit", "min": 0, "max": 1},
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "p99 decision latency",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"},
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(shardgate_decision_seconds_bucket[5m])) by (le))",
+          "legendFormat": "p99 decision"
+        },
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(shardgate_decision_seconds_bucket[5m])) by (le))",
+          "legendFormat": "p50 decision"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {"unit": "s"},
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "Active buckets",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+      "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"},
+      "targets": [
+        {
+          "expr": "shardgate_active_buckets",
+          "legendFormat": "buckets"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Per-shard allowed",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+      "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"},
+      "targets": [
+        {
+          "expr": "sum(rate(shardgate_allowed_total[1m])) by (shard)",
+          "legendFormat": "shard {{shard}}"
+        }
+      ]
+    }
+  ]
+}

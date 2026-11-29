@@ -1,0 +1,15 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: shardgate
+    metrics_path: /metrics
+    scheme: http
+    static_configs:
+      - targets: ["shardgate:8080"]
+    # Dev-only token (matches SHARDGATE_TOKENS=alice:secret1 in compose.yaml).
+    # /metrics requires Bearer auth; local-only, not production.
+    authorization:
+      type: Bearer
+      credentials: secret1

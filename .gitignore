@@ -4,3 +4,4 @@ certs/
 
 # local learning notes, only README.md stays tracked
 docs/notes/
+.vibe-wise/

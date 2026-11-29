@@ -115,7 +115,7 @@ impl RateLimiter {
         Self { config, shards }
     }
 
-    fn shard_index(&self, key: &str) -> usize {
+    pub fn shard_index(&self, key: &str) -> usize {
         let mut h = DefaultHasher::new();
         key.hash(&mut h);
         (h.finish() as usize) % self.shards.len()
